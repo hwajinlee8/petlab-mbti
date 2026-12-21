@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PETLAB · 반려견 심층 MBTI 행동분석</title>
+<style>
+  :root {
+    --bg: #F6F4F0;
+    --surface: #FFFFFF;
+    --soft: #FBF9F5;
+    --ink: #1C1917;
+    --muted: #78716C;
+    --accent: #D96B43;
+    --accent-dark: #B8522E;
+    --accent-soft: #FDF0EB;
+    --sage: #2E5A44;
+    --sage-soft: #EBF3EE;
+    --border: #E7E2DA;
+    --shadow: 0 8px 28px rgba(28, 25, 23, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+  .brand-badge {
+    background: var(--ink);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+  .live-count {
+    font-size: 11.5px;
+    color: var(--sage);
+    font-weight: 700;
+    background: var(--sage-soft);
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+  }
+  .hero-desc {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .trust-item {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .trust-num { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .trust-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  label.field-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin: 12px 0 6px;
+  }
+  input[type="text"], select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    background: var(--soft);
+    color: var(--ink);
+    font-family: inherit;
+  }
+  input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .upload-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--border);
+    background: var(--soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 24px;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .upload-btn {
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 16px;
+    box-shadow: 0 6px 16px rgba(217, 107, 67, 0.25);
+  }
+  .btn-primary:active { transform: scale(0.99); }
+
+  /* Quiz Step */
+  .progress-wrap {
+    margin-bottom: 16px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .q-axis-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sage);
+    background: var(--sage-soft);
+    padding: 4px 9px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .q-title {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin: 0 0 18px;
+    letter-spacing: -0.02em;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 15px 15px;
+    margin-bottom: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .choice-btn:hover, .choice-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .btn-ghost {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 4px;
+  }
+
+  /* Loading Screen */
+  .loader-card {
+    text-align: center;
+    padding: 44px 20px;
+  }
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-step {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* Result Screen */
+  .res-header {
+    text-align: center;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+  }
+  .res-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    border: 3px solid var(--accent-soft);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--soft);
+    font-size: 36px;
+  }
+  .res-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .res-code {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+  .res-nick {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 6px 0 4px;
+  }
+  .res-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .pastlife-box {
+    background: linear-gradient(135deg, #FFF5EC, #F9F5FF);
+    border: 1px solid #EBDCD0;
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 16px;
+  }
+  .pastlife-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--accent-dark);
+    margin-bottom: 3px;
+  }
+  .pastlife-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .bar-row {
+    margin-bottom: 12px;
+  }
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 10px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+  .sec-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: #3D3530;
+  }
+  .bullet-list li { margin-bottom: 7px; }
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .match-card {
+    border-radius: 14px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+  }
+  .match-card.good { background: var(--sage-soft); border-color: #C7DFD0; }
+  .match-card.bad { background: #FDF2F2; border-color: #F2D0D0; }
+  .match-lbl { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .match-val { font-size: 15px; font-weight: 800; margin-top: 3px; }
+  .match-desc { font-size: 12px; color: var(--ink); margin-top: 4px; line-height: 1.4; }
+
+  .share-box {
+    background: #FFF9F2;
+    border: 2px solid #DC2626;
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .paid-badge {
+    display: inline-block;
+    color: #DC2626;
+    font-weight: 900;
+    font-size: 13px;
+    border: 2px solid #DC2626;
+    background: #FEF2F2;
+    padding: 2px 8px;
+    border-radius: 7px;
+    margin-right: 4px;
+  }
+  .share-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: #DC2626;
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .copy-btn {
+    width: 100%;
+    padding: 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .secret-body {
+    display: none;
+    margin-top: 14px;
+    padding: 14px;
+    background: #fff;
+    border: 1.5px solid #F3D2D2;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .secret-body.open { display: block; }
+  .knowhow-item {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .knowhow-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .knowhow-head {
+    font-weight: 800;
+    color: #B91C1C;
+    margin-bottom: 3px;
+    font-size: 13.5px;
+  }
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+  }
+  .item-row:first-of-type { border-top: none; }
+  .item-link {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+    padding: 6px 11px;
+    border-radius: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">PETLAB</span>
+    <span>반려견 행동유형연구소</span>
+  </div>
+  <div class="live-count">누적 48,294마리 분석</div>
+</header>
+
+<div class="wrap">
+  <!-- SCREEN 1: INTRO & PROFILE -->
+  <section class="screen active" id="screenIntro">
+    <div class="card">
+      <span class="hero-tag">2026 공식 심층 행동유형 검사 · 12문항</span>
+      <h1>우리 강아지 심층 MBTI &amp; 전생 성향 리포트</h1>
+      <p class="hero-desc">단순한 재미 테스트가 아닌, 산책 에너지·카밍 시그널·보호자 애착 반응 4대 지표를 교차 분석해 16가지 견종 기질과 찰떡 궁합을 진단합니다.</p>
+
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="trust-num">16유형</div>
+          <div class="trust-lbl">행동학 기반 분류</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num">12문항</div>
+          <div class="trust-lbl">4축 정밀 교차분석</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num">무료</div>
+          <div class="trust-lbl">소요시간 약 1분</div>
+        </div>
+      </div>
+
+      <label class="field-label" for="dogName">반려견 이름</label>
+      <input type="text" id="dogName" placeholder="예: 송이" maxlength="12">
+
+      <label class="field-label" for="dogBreed">견종 (믹스견·하이브리드 포함)</label>
+      <select id="dogBreed">
+        <option value="푸숑 (푸들+비숑)">푸숑 (푸들 + 비숑)</option>
+        <option value="말티푸 (말티즈+푸들)">말티푸 (말티즈 + 푸들)</option>
+        <option value="폼피츠 (포메+스피츠)">폼피츠 (포메 + 스피츠)</option>
+        <option value="치와푸 / 믹스견">치와푸 / 소형 믹스견</option>
+        <option value="시고르자브종 / 중대형 믹스">시고르자브종 / 중대형 믹스</option>
+        <option value="말티즈">말티즈</option>
+        <option value="토이 푸들">토이 푸들</option>
+        <option value="비숑 프리제">비숑 프리제</option>
+        <option value="포메라니안">포메라니안</option>
+        <option value="치와와">치와와</option>
+        <option value="시츄">시츄</option>
+        <option value="요크셔 테리어">요크셔 테리어</option>
+        <option value="닥스훈트">닥스훈트</option>
+        <option value="웰시 코기">웰시 코기</option>
+        <option value="시바견">시바견</option>
+        <option value="리트리버">골든 / 래브라도 리트리버</option>
+        <option value="직접 입력">직접 입력</option>
+      </select>
+      <input type="text" id="customBreed" placeholder="견종을 직접 적어주세요" style="display:none; margin-top:8px;">
+
+      <label class="field-label">프로필 사진 (선택 · 결과 카드에 들어갑니다)</label>
+      <div class="upload-row">
+        <div class="thumb" id="introThumb">🐶</div>
+        <button type="button" class="upload-btn" id="pickPhotoBtn">사진 올리기</button>
+        <input type="file" id="photoInput" accept="image/*" style="display:none;">
+      </div>
+
+      <button type="button" class="btn-primary" id="startBtn">심층 행동 분석 시작하기 →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: 12-STEP CARD QUIZ -->
+  <section class="screen" id="screenQuiz">
+    <div class="card">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="qProgressLabel">문항 1 / 12</span>
+          <span id="qPercentLabel">8%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="qProgressBar" style="width: 8%;"></div>
+        </div>
+      </div>
+
+      <span class="q-axis-badge" id="qAxisBadge">사회성 · 에너지 지표</span>
+      <h2 class="q-title" id="qTitle"></h2>
+      <div id="qChoices"></div>
+
+      <div class="quiz-nav">
+        <button type="button" class="btn-ghost" id="prevQBtn">← 이전 문항</button>
+        <span style="font-size:11.5px; color:var(--muted);">직관적으로 가장 가까운 행동을 고르세요</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: ANALYZING LOADER -->
+  <section class="screen" id="screenLoading">
+    <div class="card loader-card">
+      <div class="spinner"></div>
+      <div style="font-size:17px; font-weight:800;" id="loaderTitle">행동 데이터를 교차 분석 중입니다...</div>
+      <div class="loader-step" id="loaderStep">4대 행동 지표 및 견종 기질 매칭 중</div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: DEEP REPORT -->
+  <section class="screen" id="screenResult">
+    <div class="card">
+      <div class="res-header">
+        <div class="res-avatar" id="resAvatar">🐶</div>
+        <div class="res-code" id="resCode">ENFP</div>
+        <div class="res-nick" id="resNick">동네 인싸 꼬리 프로펠러</div>
+        <div class="res-sub" id="resSub">송이 · 푸숑 · PETLAB 정식 행동 리포트</div>
+      </div>
+
+      <div class="pastlife-box">
+        <div class="pastlife-title">✨ PETLAB 전생 · 영혼 캐릭터 매칭</div>
+        <div class="pastlife-text" id="resPastLife">전생에 동네 축제마다 빠지지 않던 인기 만점 마스코트!</div>
+      </div>
+
+      <h3 class="sec-title">📊 4대 행동 성향 정밀 그래프</h3>
+      <div id="barsContainer"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">🔍 심층 행동 분석 &amp; 반전 매력</h3>
+      <ul class="bullet-list" id="analysisList"></ul>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">💞 유형별 궁합 리포트 (단톡방 친구 태그해 보세요)</h3>
+      <div class="match-grid">
+        <div class="match-card good">
+          <div class="match-lbl">환상의 짝꿍 유형</div>
+          <div class="match-val" id="goodMatchCode">ISFJ</div>
+          <div class="match-desc" id="goodMatchDesc">흥분을 차분히 받아주는 다정한 단짝</div>
+        </div>
+        <div class="match-card bad">
+          <div class="match-lbl">티격태격 상극 유형</div>
+          <div class="match-val" id="badMatchCode">ISTJ</div>
+          <div class="match-desc" id="badMatchDesc">선 넘으면 바로 삐지는 원칙주의자</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="knowhowCard">
+      <div class="share-box">
+        <div class="sec-title" style="margin-bottom:6px; flex-wrap:wrap;">
+          <span class="paid-badge">유료급</span>
+          <span>우리 강아지 맞춤 양육 · 행동교정 노하우</span>
+        </div>
+        <div style="font-size:13px; color:var(--ink); line-height:1.5;">
+          내 강아지 MBTI에 맞춰 <strong>문제행동 대처법 · 산책 황금 공식 · 먹히는 훈육 타이밍 · 집안 환경 세팅</strong>까지 한 번만 공유하면 바로 열립니다.
+        </div>
+        <button type="button" class="share-btn" id="shareBtn">📤 결과 + 검사 링크 공유하고 [유료급] 노하우 열기</button>
+        <button type="button" class="copy-btn" id="copyLinkBtn" style="display:none;">📋 친구 초대 글 + 링크만 한 번 더 복사하기</button>
+        <a id="downloadCardLink" style="display:none;"></a>
+        <pre id="sharePreview" style="display:none;margin:10px 0 0;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--border);font-family:inherit;font-size:12px;white-space:pre-wrap;user-select:text;-webkit-user-select:text;"></pre>
+        <div class="secret-body" id="secretBody"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">🧺 성향에 딱 맞는 케어 추천</h3>
+      <div class="item-row">
+        <div>
+          <div style="font-size:13.5px; font-weight:700;">실리콘 강아지 발세척기</div>
+          <div style="font-size:12px; color:var(--muted);">산책 후 발 닦기 싫어하는 아이도 10초 컷</div>
+        </div>
+        <a class="item-link" href="https://smartstore.naver.com/dailynewmarket/products/13965937500" target="_blank" rel="noopener">보러가기</a>
+      </div>
+      <div class="item-row">
+        <div>
+          <div style="font-size:13.5px; font-weight:700;">원터치 털제거 브러시</div>
+          <div style="font-size:12px; color:var(--muted);">빗질 거부감 줄이는 저자극 마사지 빗</div>
+        </div>
+        <a class="item-link" href="https://smartstore.naver.com/dailynewmarket/products/13965962500" target="_blank" rel="noopener">보러가기</a>
+      </div>
+      <div class="item-row">
+        <div>
+          <div style="font-size:13.5px; font-weight:700;">체커보드 극세사 담요</div>
+          <div style="font-size:12px; color:var(--muted);">안정감이 필요한 아이 전용 포근 애착 담요</div>
+        </div>
+        <a class="item-link" href="https://smartstore.naver.com/dailynewmarket/products/13966000672" target="_blank" rel="noopener">보러가기</a>
+      </div>
+      <button type="button" class="btn-ghost" id="restartBtn" style="width:100%; margin-top:10px;">↻ 다른 강아지로 다시 검사하기</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [
+  { axis: 'EI', badge: '1축 · 사회성 & 에너지 지표', q: '산책길에 낯선 강아지를 마주쳤을 때 반응은?', a: ['꼬리 프로펠러를 돌리며 먼저 인사하러 다가간다', 'E'], b: ['보호자 다리 뒤로 슬쩍 숨거나 멀리서 탐색한다', 'I'] },
+  { axis: 'EI', badge: '1축 · 사회성 & 에너지 지표', q: '집에 처음 보는 택배 기사님이나 손님이 오면?', a: ['현관문 앞에서 반갑다며 빙글빙글 돈다', 'E'], b: ['방석이나 소파 구석에서 조용히 상황만 살핀다', 'I'] },
+  { axis: 'EI', badge: '1축 · 사회성 & 에너지 지표', q: '애견 카페나 운동장에 데려갔을 때 주로 하는 행동은?', a: ['여기저기 친구들과 어울리며 에너지를 쏟아낸다', 'E'], b: ['보호자 곁에 딱 붙어 있거나 구석에서 냄새만 맡는다', 'I'] },
+
+  { axis: 'SN', badge: '2축 · 인지 & 호기심 지표', q: '새 장난감을 꺼내 줬을 때 가장 먼저 보이는 행동은?', a: ['일단 물고 뜯고 던지며 촉감과 소리부터 확인한다', 'S'], b: ['고개를 갸웃거리며 이리저리 굴려보고 원리를 탐색한다', 'N'] },
+  { axis: 'SN', badge: '2축 · 인지 & 호기심 지표', q: '매일 걷던 산책 코스가 아니라 낯선 골목으로 꺾으면?', a: ['익숙한 길이 편해서 원래 코스로 가려고 버틴다', 'S'], b: ['눈이 반짝거리며 코를 바닥에 대고 신나게 앞장선다', 'N'] },
+  { axis: 'SN', badge: '2축 · 인지 & 호기심 지표', q: '간식이 보이지 않는 곳(손 뒤·컵 아래)에 숨겨두면?', a: ['직접 코로 들이받거나 발로 긁어 현실적으로 찾는다', 'S'], b: ['잠깐 멈춰 생각하더니 눈치껏 보호자 표정부터 살핀다', 'N'] },
+
+  { axis: 'TF', badge: '3축 · 감정 교감 & 판단 지표', q: '보호자가 소파에 축 처져서 한숨을 쉬고 있을 때?', a: ['눈치를 보다가도 "심심해? 공 던져줘!" 하며 공을 가져온다', 'T'], b: ['조용히 다가와 턱을 괴거나 얼굴을 핥아주며 위로한다', 'F'] },
+  { axis: 'TF', badge: '3축 · 감정 교감 & 판단 지표', q: '간식을 얻기 위해 "앉아, 기다려" 훈련을 할 때 스타일은?', a: ['간식이 눈앞에 있어야만 정확히 계산해서 움직인다', 'T'], b: ['칭찬 목소리 톤만 높아져도 신나서 애교부터 부린다', 'F'] },
+  { axis: 'TF', badge: '3축 · 감정 교감 & 판단 지표', q: '혼났을 때(안 돼! 소리 들었을 때) 가장 흔한 반응은?', a: ['"알겠어, 그럼 딴 거 할게" 하고 금방 툴툴 털어낸다', 'T'], b: ['귀를 젖히고 시선을 피하며 오랫동안 눈치를 살핀다', 'F'] },
+
+  { axis: 'JP', badge: '4축 · 생활 패턴 & 루틴 지표', q: '밥 시간이나 산책 시간이 평소보다 30분 늦어지면?', a: ['시계라도 있는 듯 밥그릇·현관 앞에서 정확히 시위한다', 'J'], b: ['느긋하게 자다가 "이제 가나?" 하고 그때 일어나 나온다', 'P'] },
+  { axis: 'JP', badge: '4축 · 생활 패턴 & 루틴 지표', q: '집 안에서 잠을 자는 장소와 자세를 보면?', a: ['늘 정해진 자기 방석이나 특정 구석 자리가 딱 있다', 'J'], b: ['거실 한가운데, 현관, 소파 등 기분 따라 아무 데서나 잔다', 'P'] },
+  { axis: 'JP', badge: '4축 · 생활 패턴 & 루틴 지표', q: '산책할 때 걷는 스타일은 어느 쪽에 가깝나요?', a: ['목적지와 페이스가 일정하고 앞장서서 쭉쭉 걷는다', 'J'], b: ['풀냄새 맡다 멈추고, 나비 쫓다 멈추고 자유분방하다', 'P'] }
+];
+
+const PROFILES = {
+  ENFP: { nick: '동네 인싸 꼬리 프로펠러', past: '전생에 동네 축제마다 빠지지 않던 인기 만점 마스코트', good: ['ISFJ', '온순하게 다 받아주는 천사 단짝'], bad: ['ISTJ', '규칙 어기면 바로 삐지는 원칙주의자'], lines: ['처음 본 사람도 3초 만에 자기 편으로 만드는 친화력 만렙 기질입니다.', '호기심이 넘쳐 산책 루트가 매일 새로워야 스트레스가 풀립니다.', '혼날 때도 금방 애교로 무마하려 하지만, 사실 보호자 표정을 예민하게 읽고 있어요.'], owner: 'ENFP·INFJ 보호자와 찰떡! 매일 짧은 노즈워크로 호기심을 채워주면 문제행동이 뚝 줄어듭니다.' },
+  ENFJ: { nick: '집안 분위기 메이커 반장님', past: '전생에 마을 사람들을 챙기던 다정한 순찰대장', good: ['INFP', '서로 눈빛만 봐도 통하는 감성 짝꿍'], bad: ['ESTP', '막무가내로 들이대는 직진형'], lines: ['보호자의 감정 기복을 가장 먼저 알아채고 곁을 지키는 공감 능력자입니다.', '다른 강아지들 사이에서도 중재자 역할을 톡톡히 해내는 편이에요.', '칭찬 한마디에 동기부여가 200% 올라가지만, 무관심에는 쉽게 서운해합니다.'], owner: 'ESFJ·ENFP 보호자와 환상 호흡! 외출 전후 5분 눈맞춤 스킨십이 분리불안 예방에 최고예요.' },
+  ENTP: { nick: '잔머리 천재 호기심 대장', past: '전생에 성문 열쇠도 따고 다니던 장난꾸러기 발명가', good: ['INFJ', '호기심을 따뜻하게 이해해 주는 현자'], bad: ['ISFJ', '조용한 평화를 깨면 힘들어하는 타입'], lines: ['간식 숨긴 위치나 문 여는 법을 보호자보다 빨리 파악하는 영리한 두뇌파입니다.', '단조로운 훈련에는 금방 지루해해서 매번 조금씩 변형을 줘야 재미있어해요.', '장난을 걸어올 때는 "나 지금 심심해!"라는 확실한 신호입니다.'], owner: 'INTP·ENTJ 보호자와 티키타카 최고! 퍼즐 토이나 숨바꼭질 놀이가 딱 맞습니다.' },
+  ENTJ: { nick: '당당한 우리 집 작은 CEO', past: '전생에 군단을 이끌던 카리스마 넘치는 소형 지휘관', good: ['INTP', '묵묵히 옆을 지켜주는 든든한 참모'], bad: ['ENFP', '산만하게 굴면 답답해하는 상극'], lines: ['원하는 게 있으면 눈빛과 행동으로 보호자를 꼼짝 못 하게 만드는 리더형입니다.', '산책 주도권을 자기가 쥐려 할 때가 많아 일관된 리드줄 매너가 중요해요.', '목표가 확실한 터그놀이나 어질리티에서 압도적인 집중력을 보여줍니다.'], owner: 'ISTJ·INTJ 보호자와 안정적인 호흡! 규칙을 명확히 세워주면 누구보다 똑똑하게 따릅니다.' },
+  ESFP: { nick: '오늘만 사는 해피 바이러스', past: '전생에 광장에서 춤추고 노래하던 자유로운 악사', good: ['ISTJ', '들뜬 텐션을 차분히 잡아주는 짝꿍'], bad: ['INTJ', '혼자 조용히 있고 싶은데 자꾸 건드림'], lines: ['지금 이 순간의 즐거움에 100% 충실한 천진난만 에너자이저입니다.', '맛있는 간식과 신나는 공놀이만 있으면 세상 걱정이 사라지는 긍정왕이에요.', '흥분도가 금방 올라가는 만큼 산책 후 10분 쿨다운 휴식이 꼭 필요합니다.'], owner: 'ISFP·ESFJ 보호자와 즐거운 케미! 짧은 산책을 여러 번 나누어 나가는 게 좋습니다.' },
+  ESFJ: { nick: '애교 만점 프로 눈치백단', past: '전생에 동네 어르신들 사랑을 독차지하던 효자 막내', good: ['ISFP', '서로 배려하며 편하게 붙어 있는 사이'], bad: ['INTP', '무뚝뚝하게 굴면 혼자 상처받음'], lines: ['보호자가 부르면 자다가도 벌떡 일어나 달려오는 충성심 1등 유형입니다.', '가족 구성원의 서열과 습관을 기가 막히게 파악하고 맞춰 줍니다.', '새로운 환경보다 가족과 함께하는 익숙한 루틴에서 가장 큰 행복을 느껴요.'], owner: 'ENFJ·ISFJ 보호자와 최고 궁합! 다정한 칭찬 톤이 훈육 효과를 두 배로 높입니다.' },
+  ESTP: { nick: '거침없는 직진 불도저', past: '전생에 앞만 보고 달리던 용감한 탐험가', good: ['ISFJ', '에너지 넘치는 질주를 받아주는 짝꿍'], bad: ['INFP', '소심한 친구에겐 너무 거칠 수 있음'], lines: ['겁이 거의 없고 새로운 냄새나 물체를 보면 몸부터 먼저 나가는 행동파입니다.', '체력이 좋아 실외 활동량이 부족하면 집안 물건으로 에너지를 풀곤 해요.', '단순 명쾌한 보상 훈련에 반응이 아주 빠르고 시원시원한 성격을 가졌습니다.'], owner: 'ESTJ·ISTP 보호자와 찰떡! 주말마다 넓은 운동장에서 마음껏 뛰게 해주세요.' },
+  ESTJ: { nick: '칼각 지키는 모범생 반장', past: '전생에 궁궐 수비대를 총괄하던 성실한 대장', good: ['ISFP', '딱딱함을 부드럽게 녹여주는 단짝'], bad: ['ENFP', '예측 불가능한 행동을 이해 못함'], lines: ['밥 시간, 배변 자리, 산책 시간 등 정해진 규칙을 칼같이 지키는 모범견입니다.', '집을 지키는 책임감이 강해 낯선 소리에는 경계 모드로 바로 전환되기도 해요.', '예측 가능한 생활 패턴을 유지해 줄 때 가장 차분하고 건강한 컨디션을 보입니다.'], owner: 'ISTJ·ESFJ 보호자와 환상 호흡! 일관된 명령어와 칭찬 루틴이 가장 잘 통합니다.' },
+  INFP: { nick: '유리멘탈 감성 시인', past: '전생에 조용한 숲속에서 별을 세던 몽상가', good: ['ENFJ', '따뜻하게 감싸 안아주는 든든한 짝꿍'], bad: ['ESTP', '목소리 크고 거친 타입은 무서워함'], lines: ['조용하지만 보호자를 향한 애정이 누구보다 깊고 섬세한 로맨티스트입니다.', '큰 소리나 갑작스러운 환경 변화에 놀라기 쉬워 부드러운 말투가 중요해요.', '혼자만의 아늑한 방석이나 하우스 공간이 있으면 심리적 안정감이 크게 올라갑니다.'], owner: 'ENFJ·INFJ 보호자와 영혼의 단짝! 포근한 담요로 나만의 은신처를 만들어 주세요.' },
+  INFJ: { nick: '속 깊은 영혼의 동반자', past: '전생에 보호자의 곁을 평생 지키던 지혜로운 수호령', good: ['ENFP', '어두운 생각까지 환하게 밝혀주는 짝꿍'], bad: ['ESTJ', '강압적인 통제에는 마음의 문을 닫음'], lines: ['말은 없어도 눈빛 하나로 보호자의 기분을 다 읽고 있는 신비로운 유형입니다.', '여러 마리가 모인 시끄러운 곳보다 한두 명의 친한 친구와 조용히 걷는 걸 좋아해요.', '한 번 신뢰한 보호자에게는 평생 흔들리지 않는 깊은 유대감을 보여줍니다.'], owner: 'INFP·ENFP 보호자와 찰떡! 조용한 저녁 산책이 최고의 교감 시간입니다.' },
+  INTP: { nick: '마이웨이 철학자 댕댕이', past: '전생에 서재에서 홀로 사색하던 고양이 같은 선비', good: ['ENTJ', '가끔 엉뚱한 행동을 멋지게 이끌어줌'], bad: ['ESFJ', '너무 귀찮게 치대면 피곤해함'], lines: ['자기만의 시간과 공간이 꼭 필요한 독립적이고 쿨한 매력을 가졌습니다.', '보호자가 불러도 "음, 지금 갈까 말까" 한 번 고민하고 움직이는 밀당 고수예요.', '억지로 스킨십하기보다 먼저 다가왔을 때 가볍게 쓰다듬어 주면 더 잘 따릅니다.'], owner: 'INTJ·ENTP 보호자와 편안한 공존! 간섭을 줄이고 자율성을 존중해 주세요.' },
+  INTJ: { nick: '도도한 전략가 귀족견', past: '전생에 성 안에서 품위를 지키던 도도한 귀족', good: ['ENFP', '딱딱한 일상에 웃음을 주는 짝꿍'], bad: ['ESFP', '예고 없이 들이대는 텐션이 부담됨'], lines: ['아무에게나 곁을 내주지 않지만, 내 가족에게는 묵묵히 충성을 다하는 타입입니다.', '불필요하게 짖거나 흥분하지 않고 상황을 냉정하게 관찰한 뒤 움직여요.', '청결함과 자기 자리 영역에 대한 기준이 뚜렷해 깔끔한 환경을 좋아합니다.'], owner: 'INTP·ENTJ 보호자와 안정적 케미! 조용하고 예측 가능한 휴식 공간을 챙겨주세요.' },
+  ISFP: { nick: '순둥순둥 평화주의자', past: '전생에 햇살 아래 낮잠 자기를 좋아하던 나른한 시골 청년', good: ['ESFJ', '세심하게 챙겨주는 다정한 짝꿍'], bad: ['ENTJ', '지시하고 통제하려 들면 위축됨'], lines: ['갈등을 싫어하고 누구와도 적당히 잘 어울리는 순둥이 힐링 캐릭터입니다.', '폭신한 이불과 햇볕 드는 창가만 있으면 하루 종일 행복해할 줄 알아요.', '자기표현이 소극적이라 컨디션 변화를 보호자가 세심하게 살펴봐 주면 좋습니다.'], owner: 'ESFP·ISFJ 보호자와 찰떡! 촉감이 좋은 담요와 부드러운 마사지가 최고입니다.' },
+  ISFJ: { nick: '다정한 집 지킴이 수호천사', past: '전생에 가족들의 밥상을 따뜻하게 챙기던 다정한 식구', good: ['ENFP', '소심함을 웃음으로 풀어주는 짝꿍'], bad: ['ENTP', '장난이 심하면 스트레스를 받음'], lines: ['가족의 동선과 일과를 모두 기억하고 조용히 뒤를 따라다니는 다정파입니다.', '낯선 사람에겐 수줍음이 많지만 집 안에서는 애교가 철철 넘쳐요.', '익숙한 산책 코스와 정해진 잠자리가 바뀔 때 불안해할 수 있어 루틴 유지가 좋습니다.'], owner: 'ESFJ·ESTJ 보호자와 안정감 최고! 매일 같은 시간 가벼운 산책이 보약입니다.' },
+  ISTP: { nick: '시크한 겉바속촉 쿨가이', past: '전생에 말없이 할 일 다 하던 실력파 장인', good: ['ESFJ', '무뚝뚝함을 애교로 녹여주는 짝꿍'], bad: ['ENFJ', '지나친 감정 표현을 부담스러워함'], lines: ['겉으로는 쿨하고 무심해 보여도, 보호자가 사라지면 슬쩍 찾아오는 겉바속촉 매력남녀입니다.', '장난감 하나를 주면 혼자서도 꽤 오랫동안 야무지게 잘 노는 편이에요.', '감정적인 훈육보다는 간식과 휴식으로 명확히 보상해 주는 방식이 가장 잘 먹힙니다.'], owner: 'ESTP·INTP 보호자와 찰떡! 혼자 놀 수 있는 노즈워크 매트를 선물해 보세요.' },
+  ISTJ: { nick: '신뢰 100% 원칙주의 모범견', past: '전생에 약속 시간을 한 번도 어긴 적 없는 성실한 역무원', good: ['ESFP', '고지식한 일상에 활력을 불어넣는 짝꿍'], bad: ['ENFP', '예측 안 되는 텐션에 금방 지침'], lines: ['배변 실수나 말썽이 적고, 정해진 선을 넘지 않는 믿음직한 성품입니다.', '새로운 변화보다는 어제와 같은 오늘에서 가장 큰 편안함을 느껴요.', '한 번 배운 개인기와 규칙은 절대 잊어버리지 않는 훌륭한 기억력을 가졌습니다.'], owner: 'ESTJ·ISFJ 보호자와 완벽 호흡! 조용하고 규칙적인 산책 루틴이 가장 좋습니다.' }
+};
+
+let state = {
+  name: localStorage.getItem('petlab_name') || '',
+  breed: localStorage.getItem('petlab_breed') || '푸숑 (푸들+비숑)',
+  customBreed: localStorage.getItem('petlab_custom') || '',
+  photo: localStorage.getItem('petlab_photo') || '',
+  answers: JSON.parse(localStorage.getItem('petlab_ans') || '[]'),
+  qIndex: 0,
+  shared: localStorage.getItem('petlab_shared') === '1'
+};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getBreedLabel() {
+  return state.breed === '직접 입력' ? (state.customBreed.trim() || '믹스견') : state.breed;
+}
+
+function syncIntroUI() {
+  document.getElementById('dogName').value = state.name;
+  document.getElementById('dogBreed').value = state.breed;
+  const cb = document.getElementById('customBreed');
+  cb.style.display = state.breed === '직접 입력' ? 'block' : 'none';
+  cb.value = state.customBreed;
+  const thumb = document.getElementById('introThumb');
+  thumb.innerHTML = state.photo ? `<img src="${state.photo}" alt="반려견">` : '🐶';
+}
+
+document.getElementById('dogName').addEventListener('input', e => {
+  state.name = e.target.value;
+  localStorage.setItem('petlab_name', state.name);
+});
+document.getElementById('dogBreed').addEventListener('change', e => {
+  state.breed = e.target.value;
+  localStorage.setItem('petlab_breed', state.breed);
+  document.getElementById('customBreed').style.display = state.breed === '직접 입력' ? 'block' : 'none';
+});
+document.getElementById('customBreed').addEventListener('input', e => {
+  state.customBreed = e.target.value;
+  localStorage.setItem('petlab_custom', state.customBreed);
+});
+document.getElementById('pickPhotoBtn').addEventListener('click', () => document.getElementById('photoInput').click());
+document.getElementById('photoInput').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const max = 260;
+      const sc = Math.min(max / img.width, max / img.height, 1);
+      c.width = Math.round(img.width * sc);
+      c.height = Math.round(img.height * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      state.photo = c.toDataURL('image/jpeg', 0.85);
+      localStorage.setItem('petlab_photo', state.photo);
+      syncIntroUI();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(f);
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  if (!state.name.trim()) state.name = '송이';
+  state.qIndex = 0;
+  state.answers = [];
+  renderQuestion();
+  showScreen('screenQuiz');
+});
+
+function renderQuestion() {
+  const item = QUESTIONS[state.qIndex];
+  const pct = Math.round(((state.qIndex + 1) / QUESTIONS.length) * 100);
+  document.getElementById('qProgressLabel').textContent = `문항 ${state.qIndex + 1} / ${QUESTIONS.length}`;
+  document.getElementById('qPercentLabel').textContent = `${pct}%`;
+  document.getElementById('qProgressBar').style.width = `${pct}%`;
+  document.getElementById('qAxisBadge').textContent = item.badge;
+  document.getElementById('qTitle').textContent = item.q;
+  document.getElementById('prevQBtn').style.visibility = state.qIndex === 0 ? 'hidden' : 'visible';
+
+  const box = document.getElementById('qChoices');
+  box.innerHTML = '';
+  [item.a, item.b].forEach(([label, val]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-btn' + (state.answers[state.qIndex] === val ? ' selected' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', () => {
+      state.answers[state.qIndex] = val;
+      localStorage.setItem('petlab_ans', JSON.stringify(state.answers));
+      if (state.qIndex < QUESTIONS.length - 1) {
+        state.qIndex++;
+        renderQuestion();
+      } else {
+        runLoadingAndResult();
+      }
+    });
+    box.appendChild(btn);
+  });
+}
+
+document.getElementById('prevQBtn').addEventListener('click', () => {
+  if (state.qIndex > 0) {
+    state.qIndex--;
+    renderQuestion();
+  }
+});
+
+function runLoadingAndResult() {
+  const name = state.name.trim() || '송이';
+  document.getElementById('loaderTitle').textContent = `${name}의 행동 데이터를 분석 중입니다...`;
+  document.getElementById('loaderStep').textContent = '1/3 · 산책 에너지 & 사회성 지표 계산';
+  showScreen('screenLoading');
+  setTimeout(() => {
+    document.getElementById('loaderStep').textContent = '2/3 · 견종 기질 및 전생 캐릭터 매칭';
+  }, 550);
+  setTimeout(() => {
+    document.getElementById('loaderStep').textContent = '3/3 · 심층 리포트 생성 완료!';
+  }, 1100);
+  setTimeout(() => {
+    renderResult();
+    showScreen('screenResult');
+  }, 1500);
+}
+
+function calcCode() {
+  const counts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+  state.answers.forEach(v => { if (counts[v] !== undefined) counts[v]++; });
+  const c1 = counts.E >= counts.I ? 'E' : 'I';
+  const c2 = counts.S >= counts.N ? 'S' : 'N';
+  const c3 = counts.T >= counts.F ? 'T' : 'F';
+  const c4 = counts.J >= counts.P ? 'J' : 'P';
+  const pct = (a, b) => {
+    const tot = counts[a] + counts[b] || 3;
+    return Math.max(18, Math.min(88, Math.round((counts[a] / tot) * 100)));
+  };
+  return {
+    code: c1 + c2 + c3 + c4,
+    bars: [
+      { left: '외향(E)', right: '내향(I)', val: pct('E', 'I') },
+      { left: '감각(S)', right: '직관(N)', val: pct('S', 'N') },
+      { left: '이성(T)', right: '감성(F)', val: pct('T', 'F') },
+      { left: '루틴(J)', right: '자유(P)', val: pct('J', 'P') }
+    ]
+  };
+}
+
+const KNOWHOW = {
+  ENFP: {
+    trouble: '반가움에 점프하고 흥분 짖음이 심할 때 → 쳐다보거나 "안 돼" 소리치면 놀이로 착각해요. 몸을 휙 돌려 3초간 완전 무반응(등 돌리기) 후, 네 발이 바닥에 닿는 순간 조용히 간식을 주세요.',
+    walk: '하루 2회 20분씩, 코스보다 "새로운 냄새"가 핵심입니다. 1.5m 리드줄로 킁킁대며 멈추는 시간을 충분히 주면 집에 와서 헛짖음이 절반으로 줄어요.',
+    train: '칭찬은 하이톤으로, 훈육은 무표정·짧은 침묵이 가장 잘 먹힙니다. 같은 개인기 3번 이상 반복하면 지루해하니 짧고 굵게 끝내세요.',
+    home: '외출 전 현관 앞에 난이도 중급 노즈워크 담요를 깔아주면, 보호자 나가는 소리에 집중하지 않고 자연스럽게 분리불안을 예방할 수 있어요.'
+  },
+  ENFJ: {
+    trouble: '보호자 눈치를 과하게 보거나 떨어지기 싫어 낑낑댈 때 → 외출 10분 전부터는 인사·스킨십을 하지 말고 덤덤하게 나갔다 들어오는 "무감정 출입 루틴"을 1주일만 해보세요.',
+    walk: '다른 강아지와 인사할 때 흥분하면 보호자가 먼저 텐션을 낮춰야 합니다. 시선을 내 쪽으로 돌릴 때마다 "옳지" 보상하는 아이컨택 산책이 최고예요.',
+    train: '혼나는 목소리에 쉽게 상처받습니다. 잘못했을 땐 소리를 높이지 말고 놀이를 30초 멈추는 타임아웃만으로 충분히 알아들어요.',
+    home: '거실처럼 가족이 가장 오래 머무는 동선 옆에 전용 방석을 두면 안정감을 느끼고 헛짖음이 줄어듭니다.'
+  },
+  ENTP: {
+    trouble: '간식통을 열거나 물건을 물고 도망가며 놀아달라 할 때 → 쫓아가면 "술래잡기"로 학습됩니다. 반대로 다른 방으로 가거나 장난감을 흔들어 주의를 돌린 뒤 바꿔치기하세요.',
+    walk: '매일 같은 길만 걸으면 꾀를 부립니다. 일주일에 2번은 낯선 골목이나 공원 벤치 주변을 탐험하게 해주세요.',
+    train: '똑똑해서 "간식 손에 있을 때만" 말 들으려 합니다. 간식을 안 보이는 주머니에 넣고 성공했을 때 꺼내 주는 랜덤 보상으로 바꾸세요.',
+    home: '박스 안에 수건·장난감을 겹겹이 숨겨두는 퍼즐 놀이가 에너지를 가장 건강하게 소모시킵니다.'
+  },
+  ENTJ: {
+    trouble: '산책 시 리드줄을 팽팽하게 끌며 앞서가려 할 때 → 줄이 팽팽해지면 그 자리에서 얼음처럼 멈추고, 아이가 뒤돌아보며 줄이 느슨해질 때만 한 걸음 나아가세요.',
+    walk: '목적지가 있는 빠른 템포의 산책을 좋아합니다. 하루 1회는 30분 이상 쭉 걷는 파워 워킹을 추천해요.',
+    train: '서열이 아니라 "명확한 규칙"을 좋아하는 타입입니다. 가족 모두가 "앉아/기다려" 명령어와 손동작을 하나로 통일해야 혼란이 없어요.',
+    home: '장난감을 바닥에 늘려두기보다 보호자가 꺼내서 같이 터그놀이를 해주고 다시 치우는 구조가 집중력을 높입니다.'
+  },
+  ESFP: {
+    trouble: '신나면 물고 빨고 진정이 안 될 때 → 물기 시작하면 즉시 손을 빼고 5초간 자리를 뜨세요. "물면 재미가 끝난다"는 걸 3일 안에 배웁니다.',
+    walk: '운동장이나 잔디밭에서 공 물어오기 놀이를 15분만 해줘도 하루 스트레스가 싹 풀립니다.',
+    train: '간식보다 "신나는 목소리와 박수"에 훨씬 크게 반응합니다. 성공 직후 0.5초 안에 크게 칭찬해 주세요.',
+    home: '흥분한 채로 집에 들어오면 10분간은 껌이나 핥기 매트로 마음을 가라앉히는 쿨다운 시간을 꼭 주세요.'
+  },
+  ESFJ: {
+    trouble: '보호자 바짓가랑이를 쫓아다니며 요구성 짖음을 할 때 → 짖을 때 쳐다보면 보상이 됩니다. 조용해진 딱 2초 뒤에 눈을 맞추고 요구를 들어주세요.',
+    walk: '보호자와 보폭을 맞추는 걸 좋아합니다. "같이 가자" 신호와 함께 가벼운 칭찬을 자주 건네면 훌륭한 매너견이 됩니다.',
+    train: '가족 사랑이 넘쳐 칭찬 한마디에 뭐든 하려 합니다. 새로운 개인기를 가르치기 가장 좋은 모범생 타입이에요.',
+    home: '혼자 있을 땐 보호자 체취가 밴 티셔츠를 방석 위에 올려두면 분리불안이 크게 줄어듭니다.'
+  },
+  ESTP: {
+    trouble: '앞뒤 안 가리고 낯선 강아지·물체에 돌진할 때 → 돌진하기 직전(귀가 쫑긋할 때) 간식으로 시선을 뺏어 방향을 90도 꺾어주세요.',
+    walk: '체력이 넘쳐 15분 산책으론 부족합니다. 계단 오르기·잔디 달리기·터그놀이를 섞어 에너지를 확실히 빼주세요.',
+    train: '긴 설명은 안 듣습니다. "앉아" 한 단어 후 바로 행동하면 즉시 보상하는 짧고 명확한 훈련이 잘 맞아요.',
+    home: '딱딱한 우드스틱이나 튼튼한 로프 토이를 주면 집안 가구 물어뜯는 사고를 막을 수 있습니다.'
+  },
+  ESTJ: {
+    trouble: '현관 밖 복도 소리에 예민하게 경계 짖음을 할 때 → 짖을 때 "조용!" 소리치면 같이 짖는 줄 압니다. "확인했어, 고마워" 하고 차분히 부른 뒤 간식으로 주의를 돌리세요.',
+    walk: '정해진 시간, 정해진 코스로 걷는 걸 가장 편안해합니다. 돌발 상황이 적은 조용한 시간대 산책이 좋아요.',
+    train: '규칙이 바뀌면 스트레스를 받습니다. 식사·산책 시간을 일정하게 맞춰주면 문제행동이 거의 없는 타입이에요.',
+    home: '배변 패드와 밥그릇 위치를 자주 바꾸지 말고 한자리에 고정해 주는 것이 심리 안정에 좋습니다.'
+  },
+  INFP: {
+    trouble: '천둥·청소기·낯선 소리에 얼어붙거나 숨을 때 → 억지로 안아주거나 꺼내지 말고, 안전한 구석(하우스)에 스스로 들어가 쉴 수 있게 두세요.',
+    walk: '강아지가 많은 주말 공원보다, 사람 적은 평일 저녁 골목 산책이 훨씬 행복합니다. 낯선 개가 다가오면 보호자가 몸으로 막아주세요.',
+    train: '큰 소리나 억압적인 훈육은 트라우마가 됩니다. 실수해도 무반응으로 치우고, 잘했을 때만 부드러운 목소리로 칭찬하세요.',
+    home: '사방이 살짝 가려진 동굴형 하우스나 포근한 극세사 담요를 깔아주면 세상에서 가장 편안해합니다.'
+  },
+  INFJ: {
+    trouble: '스트레스를 겉으로 안 내고 혼자 발을 핥거나 구석에 있을 때 → 요즘 산책 코스가 너무 시끄럽진 않았는지 점검하고, 잔잔한 클래식/백색소음을 틀어주세요.',
+    walk: '속도를 내지 않고 천천히 냄새를 맡으며 걷는 "슬로우 산책" 20분이 가장 큰 힐링입니다.',
+    train: '보호자 기분이 안 좋으면 자기가 혼나는 줄 알고 위축됩니다. 훈련할 땐 보호자부터 편안한 표정을 지어주세요.',
+    home: '조용한 방 한쪽에 나만의 애착 방석을 두면 스스로 컨디션을 회복하는 데 큰 도움이 됩니다.'
+  },
+  INTP: {
+    trouble: '불러도 모른 척하거나 자기 맘대로 하려 할 때 → 억지로 끌어당기면 더 버팁니다. 아이가 좋아하는 최고급 간식으로 "부르면 무조건 이득"이라는 공식을 심어주세요.',
+    walk: '다른 강아지들과 억지로 인사시키지 마세요. 혼자 풀냄새를 연구하며 걷는 시간 자체가 이 아이에겐 최고의 즐거움입니다.',
+    train: '단순 반복은 3번 만에 질려 합니다. 하루 3분만 집중 훈련하고 바로 자유 시간을 주세요.',
+    home: '보호자가 자꾸 만지고 안으면 스트레스를 받습니다. 아이가 먼저 다가와 기대는 순간에만 짧게 쓰다듬어 주세요.'
+  },
+  INTJ: {
+    trouble: '낯선 사람이 만지려 할 때 으르렁거리며 선을 그을 때 → "우리 강아지는 낯을 가려서요"라고 보호자가 먼저 거절해 줘야 신뢰가 쌓입니다.',
+    walk: '복잡한 애견카페보다 한적한 산책로에서 정해진 거리를 깔끔하게 걷는 것을 선호해요.',
+    train: '논리적인 보상 체계를 좋아합니다. 기다렸다가 신호가 떨어지면 먹는 훈련에서 천재적인 모습을 보여줘요.',
+    home: '밥그릇·물그릇·잠자리가 항상 깨끗하고 조용한 위치에 있을 때 가장 차분합니다.'
+  },
+  ISFP: {
+    trouble: '아프거나 불편해도 티를 잘 안 내고 웅크리고 있을 때 → 귀·발바닥·잇몸을 평소 쓰다듬으면서 수시로 체크하는 습관이 중요합니다.',
+    walk: '무리한 장거리 산책보다 기분 좋게 15분 걷고 햇볕 쬐며 쉬는 산책이 딱 맞아요.',
+    train: '부드러운 손길과 맛있는 간식 앞에서는 누구보다 순하게 따라옵니다. 급하게 재촉하지 마세요.',
+    home: '햇볕이 잘 드는 창가에 폭신한 담요를 깔아주면 하루 종일 평화롭게 낮잠을 잡니다.'
+  },
+  ISFJ: {
+    trouble: '새로운 환경이나 손님이 오면 구석에서 벌벌 떨 때 → 손님에게 "먼저 만지지 말고 간식만 바닥에 던져주세요"라고 부탁하면 금방 마음을 엽니다.',
+    walk: '익숙한 동네 한 바퀴를 매일 같은 시간에 도는 루틴이 가장 큰 안정감을 줍니다.',
+    train: '실수했을 때 혼내기보다, 잘했을 때 따뜻한 목소리로 "잘했어" 해주는 것이 훨씬 효과적이에요.',
+    home: '잠자는 자리 옆에 늘 같은 애착 인형을 두면 혼자 있는 시간도 훨씬 씩씩하게 버팁니다.'
+  },
+  ISTP: {
+    trouble: '장난감을 물고 혼자 구석으로 가버리며 건드리면 예민할 때 → 뺏으려 하지 말고 더 맛있는 간식을 바닥에 던져 스스로 놓고 나오게(트레이드) 하세요.',
+    walk: '남 눈치 보지 않고 자기 페이스대로 킁킁거리며 걷는 걸 좋아합니다. 줄을 너무 짧게 잡지 마세요.',
+    train: '감정 호소보다 "이거 하면 간식 나온다"는 깔끔한 조건 교환이 100% 먹힙니다.',
+    home: '혼자 굴려 먹는 간식 볼이나 노즈워크 장난감만 있어도 스트레스를 스스로 잘 풉니다.'
+  },
+  ISTJ: {
+    trouble: '산책 시간이나 밥 시간이 조금만 어긋나도 현관·밥그릇 앞에서 시위할 때 → 알람을 맞춰 규칙을 지켜주되, 가끔 10분씩 유연하게 바꾸는 연습도 조금씩 해주세요.',
+    walk: '정해진 동선, 정해진 배변 스팟을 선호합니다. 깔끔하고 조용한 산책로를 좋아해요.',
+    train: '한 번 정확히 배운 매너는 평생 잊지 않습니다. 처음 1~2주만 일관성 있게 잡아주면 손이 안 가는 효자견이 됩니다.',
+    home: '정해진 크레이트나 하우스에서 자는 습관을 들이면 밤에 숙면하고 컨디션이 최상이 됩니다.'
+  }
+};
+
+function renderResult() {
+  const name = state.name.trim() || '송이';
+  const breed = getBreedLabel();
+  const { code, bars } = calcCode();
+  const prof = PROFILES[code] || PROFILES.ENFP;
+  const kh = KNOWHOW[code] || KNOWHOW.ENFP;
+
+  document.getElementById('resAvatar').innerHTML = state.photo ? `<img src="${state.photo}" alt="${name}">` : '🐶';
+  document.getElementById('resCode').textContent = code;
+  document.getElementById('resNick').textContent = prof.nick;
+  document.getElementById('resSub').textContent = `${name} · ${breed} · PETLAB 정식 행동 리포트`;
+  document.getElementById('resPastLife').textContent = prof.past;
+
+  document.getElementById('barsContainer').innerHTML = bars.map(b => `
+    <div class="bar-row">
+      <div class="bar-labels">
+        <span>${b.left} ${b.val}%</span>
+        <span>${100 - b.val}% ${b.right}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${b.val}%"></div></div>
+    </div>
+  `).join('');
+
+  document.getElementById('analysisList').innerHTML = prof.lines.map(l => `<li>${l}</li>`).join('');
+  document.getElementById('goodMatchCode').textContent = prof.good[0];
+  document.getElementById('goodMatchDesc').textContent = prof.good[1];
+  document.getElementById('badMatchCode').textContent = prof.bad[0];
+  document.getElementById('badMatchDesc').textContent = prof.bad[1];
+
+  const sb = document.getElementById('secretBody');
+  sb.innerHTML =
+    `<div style="font-weight:900; font-size:14.5px; color:#DC2626; margin-bottom:8px;">🔓 [${name} · ${code}] 유료급 맞춤 양육 처방전</div>` +
+    `<div class="knowhow-item"><div class="knowhow-head">🚨 문제행동 대처법</div><div>${kh.trouble}</div></div>` +
+    `<div class="knowhow-item"><div class="knowhow-head">🦮 산책 &amp; 사회화 황금 공식</div><div>${kh.walk}</div></div>` +
+    `<div class="knowhow-item"><div class="knowhow-head">🍖 먹히는 칭찬·훈육 타이밍</div><div>${kh.train}</div></div>` +
+    `<div class="knowhow-item"><div class="knowhow-head">🏠 집 안 환경 세팅 팁</div><div>${kh.home}</div></div>` +
+    `<div class="knowhow-item"><div class="knowhow-head">💞 보호자 찰떡 궁합</div><div>${prof.owner}</div></div>`;
+
+  const shareBtn = document.getElementById('shareBtn');
+  const copyBtn = document.getElementById('copyLinkBtn');
+  if (state.shared) {
+    sb.classList.add('open');
+    sb.style.display = 'block';
+    shareBtn.textContent = '✅ [유료급] 양육 노하우 열림! (결과 카드 다시 공유하기)';
+    shareBtn.style.background = '#2E5A44';
+    copyBtn.style.display = 'block';
+  } else {
+    sb.classList.remove('open');
+    sb.style.display = 'none';
+    shareBtn.textContent = '📤 결과 + 검사 링크 공유하고 [유료급] 노하우 열기';
+    shareBtn.style.background = '#DC2626';
+    copyBtn.style.display = 'none';
+  }
+}
+
+function getShareUrl() {
+  const href = window.location.href || '';
+  if (href.startsWith('http://') || href.startsWith('https://')) return href;
+  return 'https://smartstore.naver.com/dailynewmarket';
+}
+
+function getShareText(name, breed, code, prof) {
+  const url = getShareUrl();
+  return `🐾 [PETLAB 우리 강아지 심층 MBTI]\n우리 '${name}'(${breed}) 결과는 👉 ${code} (${prof.nick})\n✨ ${prof.past}\n💞 찰떡: ${prof.good[0]} / 상극: ${prof.bad[0]}\n\n👇 내 강아지 MBTI도 무료로 알아보기!\n${url}`;
+}
+
+document.getElementById('shareBtn').addEventListener('click', () => {
+  const name = state.name.trim() || '송이';
+  const breed = getBreedLabel();
+  const { code } = calcCode();
+  const prof = PROFILES[code] || PROFILES.ENFP;
+  const shareText = getShareText(name, breed, code, prof);
+
+  state.shared = true;
+  localStorage.setItem('petlab_shared', '1');
+  const pre = document.getElementById('sharePreview');
+  pre.textContent = shareText;
+  pre.style.display = 'block';
+  renderResult();
+
+  const c = document.createElement('canvas');
+  c.width = 720;
+  c.height = 520;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FBF9F5';
+  ctx.fillRect(0, 0, 720, 520);
+  ctx.strokeStyle = '#D96B43';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(20, 20, 680, 480);
+
+  ctx.fillStyle = '#1C1917';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('PETLAB 반려견 행동유형연구소', 360, 64);
+
+  ctx.fillStyle = '#D96B43';
+  ctx.font = 'bold 64px sans-serif';
+  ctx.fillText(code, 360, 145);
+
+  ctx.fillStyle = '#1C1917';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(`${name} (${breed})`, 360, 205);
+
+  ctx.fillStyle = '#2E5A44';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(prof.nick, 360, 255);
+
+  ctx.fillStyle = '#78716C';
+  ctx.font = '20px sans-serif';
+  ctx.fillText(`✨ ${prof.past}`, 360, 315);
+  ctx.fillText(`💞 찰떡: ${prof.good[0]}   |   ⚡ 상극: ${prof.bad[0]}`, 360, 360);
+
+  ctx.fillStyle = '#DC2626';
+  ctx.font = 'bold 21px sans-serif';
+  ctx.fillText('🔍 내 강아지 MBTI 알아보기 → PETLAB 검색', 360, 435);
+  ctx.fillStyle = '#78716C';
+  ctx.font = '15px sans-serif';
+  ctx.fillText(getShareUrl(), 360, 465);
+
+  if (navigator.share) {
+    navigator.share({ title: `${name}의 강아지 MBTI: ${code}`, text: shareText, url: getShareUrl() }).catch(() => {});
+  } else {
+    const link = document.getElementById('downloadCardLink');
+    link.href = c.toDataURL('image/png');
+    link.download = `PETLAB-${name}-${code}.png`;
+    link.click();
+  }
+
+  setTimeout(() => {
+    document.getElementById('secretBody').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 150);
+});
+
+document.getElementById('copyLinkBtn').addEventListener('click', () => {
+  const pre = document.getElementById('sharePreview');
+  pre.style.display = 'block';
+  const range = document.createRange();
+  range.selectNodeContents(pre);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try { document.execCommand('copy'); } catch (e) {}
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  state.shared = false;
+  localStorage.setItem('petlab_shared', '0');
+  document.getElementById('sharePreview').style.display = 'none';
+  showScreen('screenIntro');
+});
+
+syncIntroUI();
+if (state.answers.length === QUESTIONS.length) {
+  renderResult();
+  showScreen('screenResult');
+}
+</script>
+</body>
+</html>
